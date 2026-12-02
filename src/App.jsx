@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { APP_VERSION, BEZIRK_PARAM, ORG, DEFAULT_BEZIRK } from './config.js'
 import { fetchBwhvLeagues, fetchLeague } from './api/h4a.js'
 import { useAsync } from './hooks/useAsync.js'
@@ -35,7 +35,7 @@ function readTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export default function App() {
+export default function App({ auth }) {
   const [selected, setSelected] = useState(readLeagueFromUrl)
   const [bezirk, setBezirk] = useState(
     () => readBezirkFromUrl() || readStoredBezirk() || DEFAULT_BEZIRK,
@@ -295,6 +295,8 @@ export default function App() {
             : undefined
         }
         starLabel={currentLeague?.name || data?.meta?.name}
+        userLabel={auth?.user?.email || ''}
+        onSignOut={auth?.signOut}
       />
 
       <main className="mx-auto max-w-3xl px-4 py-4">

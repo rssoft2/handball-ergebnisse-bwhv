@@ -12,6 +12,8 @@ export default function Header({
   starred,
   onToggleStar,
   starLabel,
+  userLabel,
+  onSignOut,
 }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface/80 backdrop-blur-md">
@@ -137,6 +139,31 @@ export default function Header({
               <path d="M1 20v-6h6" />
               <path d="M3.51 9a9 9 0 0114.85-3.36L23 10" />
               <path d="M1 14l4.64 4.36A9 9 0 0020.49 15" />
+            </svg>
+          </button>
+        ) : null}
+
+        {onSignOut ? (
+          <button
+            type="button"
+            onClick={onSignOut}
+            aria-label="Abmelden"
+            title={userLabel ? `Abmelden (${userLabel})` : 'Abmelden'}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:bg-surface2 hover:text-accent active:scale-95"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+              <path d="M16 17l5-5-5-5" />
+              <path d="M21 12H9" />
             </svg>
           </button>
         ) : null}

@@ -1,4 +1,4 @@
-# Handball-Ergebnisse BWHV
+﻿# Handball-Ergebnisse BWHV
 
 Mobile-first Web-App für Handball-Ergebnisse, Spielpläne und Statistiken im Badischen Handball-Verband (BWHV) mit Bezirksauswahl (Standard: Schwarzwald-Rhein). Kein Backend – die App lädt die öffentlichen Daten direkt von handball4all.
 
@@ -29,6 +29,15 @@ React 19, Vite 8, Tailwind CSS v4, Plain JavaScript/JSX. Kein Router – Navigat
 
 - Ergebnisse, Tabellen, Spielpläne und Live-Ticker: öffentliche handball4all-JSON-API
 - Spielberichte: Text-Abruf über r.jina.ai (CORS-freundlich)
+
+## Auth (Supabase)
+
+Die App nutzt Supabase Auth (E-Mail + Passwort, Confirm-Flow, Passwort-Reset).
+
+1. .env.example nach .env.local kopieren und Supabase-Werte setzen.
+2. Supabase: Email-Auth aktiv, E-Mail-Bestätigung aktiv, Registrierung nach Bedarf offen.
+3. Redirect URLs in Supabase: http://localhost:5173 und GitHub Pages URL.
+4. Für GitHub Pages Build-Secrets/Variables setzen: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
 
 ## Deployment
 

@@ -1,5 +1,6 @@
-import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import Header from './Header.jsx'
 
 function srcs(container) {
@@ -17,11 +18,19 @@ describe('Header', () => {
     ])
   })
 
-  it('behÃ¤lt das App-Icon, wenn kein Club-Logo vorhanden ist', () => {
+  it('behält das App-Icon, wenn kein Club-Logo vorhanden ist', () => {
     const { container } = render(
       <Header meta={{ name: 'MTG Wangen', logoName: 'MTG Wangen' }} />,
     )
 
     expect(srcs(container)).toEqual([`${import.meta.env.BASE_URL}icons/icon-64.png`])
+  })
+
+  it('zeigt Logout und ruft onSignOut auf', async () => {
+    const user = userEvent.setup()
+    const onSignOut = vi.fn()
+    render(<Header meta={{ name: 'Test' }} onSignOut={onSignOut} userLabel="a@b.de" />)
+    await user.click(screen.getByRole('button', { name: 'Abmelden' }))
+    expect(onSignOut).toHaveBeenCalledOnce()
   })
 })

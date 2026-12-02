@@ -1,0 +1,17 @@
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+
+export const supabaseConfigError =
+  !supabaseUrl || !supabaseKey ? 'Supabase-Konfiguration fehlt.' : ''
+
+export const supabase = supabaseConfigError
+  ? null
+  : createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    })

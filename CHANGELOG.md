@@ -1,4 +1,6 @@
-# CHANGELOG
+﻿# CHANGELOG
+## v1.24.0
+- Authentifizierung integriert: Login, Registrierung mit E-Mail-Bestätigung, Passwort-Reset, Logout.
 
 ## v1.23.1
 - **Spielwoche**: Die einzelnen Tage sind jetzt wie die Vereine auf- und zuklappbar.
@@ -69,3 +71,5 @@
 
 ## v1.3 – v1.0
 - **Initialer Release**: Liga‑Listen, Detail‑Ansicht, Tabelle, Live‑Ticker, Spielpläne, Favoriten (pro Gerät), Theme‑Toggle, PWA‑Grundsetup.
+
+## Unreleased

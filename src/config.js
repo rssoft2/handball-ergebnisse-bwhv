@@ -1,5 +1,5 @@
-// App-Version (Anzeige im Footer)
-export const APP_VERSION = '1.23.1'
+﻿// App-Version (Anzeige im Footer)
+export const APP_VERSION = '1.24.0'
 
 export const API_BASE = 'https://spo.handball4all.de/service/if_g_json.php'
 
@@ -83,11 +83,3 @@ export const LEAGUE_STATS_GAP_MS = 400
 // Wochenplan (Spielwoche): `po&do=`-Aufrufe (landesweit + Region) liefern alle
 // Spiele einer Woche. Kurz cachen, weil Scores/Live sich ändern.
 export const SCHEDULE_TTL_MS = 5 * 60 * 1000
-
-// Einfache Zugangshürde: Zugang nur mit ?k=<secret>. Es liegt nur der
-// SHA-256-Hash im Code, das Secret selbst wird nicht ausgeliefert.
-// Hinweis: reine Hürde, kein echter Schutz (Bundle/URL sind auslesbar).
-export const ACCESS_PARAM = 'k'
-export const ACCESS_HASH =
-  'a9049ec1e706542bc3231b8d8f40a462102ec72b16ad0f2468af97c6a89574e6'
-export const ACCESS_STORAGE_KEY = 'h4a:key'
