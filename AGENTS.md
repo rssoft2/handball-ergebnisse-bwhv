@@ -281,10 +281,14 @@ Offizielle Seite: **direkt** `ticker/index.html?token=` verlinken (Dojo-App, kei
   sichtbarem Tab (Tab-Kontext), `fetchLiveGames` ruft die beiden `po`-Übersichten **nacheinander**
   mit `REQUEST_GAP_MS`-Pause auf (kein Burst), und `fetchLiveSnapshot` cacht Steckbrief/Kader
   (`baseCache`), sodass beim Polling nur noch `getAllTickerMessages` anfällt.
-- Zugangshürde: `KeyGate` verlangt `?k=<secret>` (sonst „Kein Zugang"), merkt sich die
-  Freigabe unter `h4a:key`, `k` bleibt in der URL. Nur der SHA-256-Hash steht in
-  `config.js` (`ACCESS_HASH`); Secret nur im Einladungslink, **nicht** im Repo. Reine
-  Hürde, kein echter Schutz. `index.html` hat `noindex`.
+- **Auth (Supabase)**: E-Mail+Passwort statt KeyGate. `src/lib/supabaseClient.js`,
+  `src/hooks/useAuth.js`, `src/components/AuthGate.jsx`, `src/components/AuthScreen.jsx`.
+  Login, Registrierung mit E-Mail-Bestätigung, Passwort-Reset, Logout; kein anonymer Zugriff.
+  Favoriten bleiben lokal pro Gerät. Redirect-URL via `appRedirectUrl()` (`src/utils/redirect.js`)
+  aus `window.location` inkl. Unterpfad (z. B. `https://rssoft2.github.io/handball-ergebnisse-bwhv/`),
+  optional per `VITE_SITE_URL` überschreibbar. Env: `VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_PUBLISHABLE_KEY`; `.env.local` gitignored, `.env.example` committed.
+  `index.html` hat `noindex`.
 - Dark/Light-Toggle im Header (`data-theme`, `h4a:theme`); flackerfreies Init-Script in `index.html`.
 - PWA: `public/manifest.webmanifest` + Icons unter `public/icons/` (aus `misc/app-icon.png`
   generiert), iOS-Metas in `index.html`, Safe-Area in `index.css`. Kein Service Worker.

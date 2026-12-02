@@ -36,7 +36,7 @@ Die App nutzt Supabase Auth (E-Mail + Passwort, Confirm-Flow, Passwort-Reset).
 
 1. .env.example nach .env.local kopieren und Supabase-Werte setzen.
 2. Supabase: Email-Auth aktiv, E-Mail-Bestätigung aktiv, Registrierung nach Bedarf offen.
-3. Redirect URLs in Supabase: http://localhost:5173 und GitHub Pages URL.
+3. Redirect URLs in Supabase: `http://localhost:5173/` und `https://rssoft2.github.io/handball-ergebnisse-bwhv/` (Site URL gleich der Pages-URL). Die App leitet die URL aus `window.location` ab; optional per `VITE_SITE_URL` überschreibbar.
 4. Für GitHub Pages Build-Secrets/Variables setzen: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
 
 ## Deployment

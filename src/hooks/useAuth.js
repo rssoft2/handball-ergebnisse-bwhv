@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase, supabaseConfigError } from '../lib/supabaseClient.js'
+import { appRedirectUrl } from '../utils/redirect.js'
 
 function authMessage(error) {
   const msg = String(error?.message || '').toLowerCase()
@@ -70,7 +71,7 @@ export function useAuth() {
   const signUp = useCallback(async (email, password) => {
     if (!supabase) return { error: supabaseConfigError }
     setError('')
-    const emailRedirectTo = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString()
+    const emailRedirectTo = appRedirectUrl()
     console.log('Redirect URL for email confirmation:', emailRedirectTo)
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
@@ -89,7 +90,7 @@ export function useAuth() {
   const requestPasswordReset = useCallback(async (email) => {
     if (!supabase) return { error: supabaseConfigError }
     setError('')
-    const redirectTo = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString()
+    const redirectTo = appRedirectUrl()
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
     if (resetError) {
       const message = authMessage(resetError)
