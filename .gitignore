@@ -4,4 +4,4 @@ dist-ssr
 *.local
 .DS_Store
 .vite
-app-qr.png
+app-qr*.png
