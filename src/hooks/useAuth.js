@@ -71,6 +71,7 @@ export function useAuth() {
     if (!supabase) return { error: supabaseConfigError }
     setError('')
     const emailRedirectTo = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString()
+    console.log('Redirect URL for email confirmation:', emailRedirectTo)
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
