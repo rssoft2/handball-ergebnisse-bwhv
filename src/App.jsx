@@ -436,7 +436,13 @@ export default function App({ auth }) {
 
       <footer className="mx-auto max-w-3xl px-4 py-6 text-center text-xs text-faint">
         Daten: handball4all.de · inoffizielle Ansicht
-        <br />© 2026 rssoft2 · v{APP_VERSION}
+        <br />© 2026 rssoft2 · v{APP_VERSION} ·{' '}
+        <a
+          href="mailto:rssoft2@gmail.com"
+          className="underline-offset-2 transition hover:text-accent hover:underline"
+        >
+          Schreibt uns
+        </a>
       </footer>
     </div>
   )
