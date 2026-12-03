@@ -157,7 +157,7 @@ export default function AuthScreen({ auth }) {
         const result = await auth.signUp(email.trim(), password)
         if (!result.error) await storePasswordCredential(email, password)
         if (!result.error && result.needsConfirmation) {
-          setNotice('Bestätigungs-E-Mail gesendet. Bitte bestätige deine Adresse und melde dich dann an.')
+          setNotice('Bestätigungs-E-Mail gesendet. Bitte bestätige deine Adresse und melde dich dann an. Schau auch in deinen Spam-Ordner, falls die E-Mail nicht ankommt.')
           setMode('signin')
           setPassword('')
           setConfirm('')
