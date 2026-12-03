@@ -1,4 +1,7 @@
 ﻿# CHANGELOG
+## v1.24.1
+- Logout fragt vor dem Abmelden nach.
+
 ## v1.24.0
 - Authentifizierung integriert: Login, Registrierung mit E-Mail-Bestätigung, Passwort-Reset, Logout.
 

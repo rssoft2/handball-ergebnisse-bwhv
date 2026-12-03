@@ -18,7 +18,7 @@ describe('Header', () => {
     ])
   })
 
-  it('behält das App-Icon, wenn kein Club-Logo vorhanden ist', () => {
+  it('behï¿½lt das App-Icon, wenn kein Club-Logo vorhanden ist', () => {
     const { container } = render(
       <Header meta={{ name: 'MTG Wangen', logoName: 'MTG Wangen' }} />,
     )
@@ -26,11 +26,25 @@ describe('Header', () => {
     expect(srcs(container)).toEqual([`${import.meta.env.BASE_URL}icons/icon-64.png`])
   })
 
-  it('zeigt Logout und ruft onSignOut auf', async () => {
+  it('fragt vor dem Logout nach und ruft onSignOut bei BestÃ¤tigung auf', async () => {
     const user = userEvent.setup()
     const onSignOut = vi.fn()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<Header meta={{ name: 'Test' }} onSignOut={onSignOut} userLabel="a@b.de" />)
     await user.click(screen.getByRole('button', { name: 'Abmelden' }))
+    expect(confirm).toHaveBeenCalledOnce()
     expect(onSignOut).toHaveBeenCalledOnce()
+    confirm.mockRestore()
+  })
+
+  it('meldet sich bei Abbruch nicht ab', async () => {
+    const user = userEvent.setup()
+    const onSignOut = vi.fn()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    render(<Header meta={{ name: 'Test' }} onSignOut={onSignOut} userLabel="a@b.de" />)
+    await user.click(screen.getByRole('button', { name: 'Abmelden' }))
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(onSignOut).not.toHaveBeenCalled()
+    confirm.mockRestore()
   })
 })

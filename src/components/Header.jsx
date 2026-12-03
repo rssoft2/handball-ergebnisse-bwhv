@@ -146,7 +146,9 @@ export default function Header({
         {onSignOut ? (
           <button
             type="button"
-            onClick={onSignOut}
+            onClick={() => {
+              if (window.confirm('Möchtest du dich wirklich abmelden?')) onSignOut()
+            }}
             aria-label="Abmelden"
             title={userLabel ? `Abmelden (${userLabel})` : 'Abmelden'}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:bg-surface2 hover:text-accent active:scale-95"
