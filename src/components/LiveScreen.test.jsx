@@ -63,11 +63,20 @@ describe('LiveScreen', () => {
     )
 
     expect(screen.getAllByText(/40\.\s*Tor/)).toHaveLength(2)
-    expect(
-      screen.getByText('Tor für Gast durch die Nummer 9 Erik Beispiel'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Tor für Heim durch die Nummer 7 Max Muster'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Tor für Gast durch die Nummer 9 Erik Beispiel')).toBeInTheDocument()
+    expect(screen.getByText('Tor für Heim durch die Nummer 7 Max Muster')).toBeInTheDocument()
+  })
+
+  it('öffnet die Tabelle der Liga', async () => {
+    const onOpenLeague = vi.fn()
+    render(
+      <LiveScreen
+        game={{ token: 'test', leagueId: '321', home: 'HSG Ettlingen', away: 'SG Gegner' }}
+        favoriteTeams={[]}
+        onOpenLeague={onOpenLeague}
+      />,
+    )
+    screen.getByRole('button', { name: 'Tabelle' }).click()
+    expect(onOpenLeague).toHaveBeenCalledWith('321')
   })
 })

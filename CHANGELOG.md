@@ -1,4 +1,8 @@
 ﻿# CHANGELOG
+## v1.25.0
+- **Live**: Live-Liste erhält ein Suchfeld (Filter nach Team oder Liga).
+- **Live-Ticker**: Von der Live-Ansicht kann zur Liga-Tabelle gewechselt werden.
+
 ## v1.24.1
 - Logout fragt vor dem Abmelden nach.
 

@@ -44,6 +44,7 @@ export default function App({ auth }) {
   const [tab, setTab] = useState('browse')
   const [reportNav, setReportNav] = useState(null)
   const [liveNav, setLiveNav] = useState(null)
+  const [leagueFromLive, setLeagueFromLive] = useState(false)
   const [statsNav, setStatsNav] = useState(null)
   const [teamNav, setTeamNav] = useState(null)
   const [teamStatsNav, setTeamStatsNav] = useState(null)
@@ -80,7 +81,6 @@ export default function App({ auth }) {
 
   useEffect(() => {
     setReportNav(null)
-    setLiveNav(null)
     setStatsNav(null)
     setTeamNav(null)
     setTeamStatsNav(null)
@@ -172,7 +172,7 @@ export default function App({ auth }) {
 
   const showingDetail = Boolean(selected)
   const inReport = Boolean(reportNav)
-  const inLive = Boolean(liveNav)
+  const inLive = Boolean(liveNav) && !leagueFromLive
   const inGym = Boolean(gymNav)
   const inTeamStats = Boolean(selected) && Boolean(teamNav) && Boolean(teamStatsNav)
   const inTeam = Boolean(selected) && Boolean(teamNav) && !inTeamStats
@@ -251,7 +251,10 @@ export default function App({ auth }) {
         }
         onBack={
           inLive
-            ? () => setLiveNav(null)
+            ? () => {
+                setLiveNav(null)
+                setLeagueFromLive(false)
+              }
             : inReport
               ? () => setReportNav(null)
               : inGym
@@ -263,7 +266,14 @@ export default function App({ auth }) {
                     : inScorers
                       ? () => setStatsNav(null)
                       : showingDetail
-                        ? () => setSelected('')
+                        ? () => {
+                            if (leagueFromLive && liveNav) {
+                              setSelected('')
+                              setLeagueFromLive(false)
+                              return
+                            }
+                            setSelected('')
+                          }
                         : undefined
         }
         onRefresh={
@@ -301,7 +311,15 @@ export default function App({ auth }) {
 
       <main className="mx-auto max-w-3xl px-4 py-4">
         {inLive ? (
-          <LiveScreen game={liveNav} favoriteTeams={favorites.favoriteTeams} />
+          <LiveScreen
+            game={liveNav}
+            favoriteTeams={favorites.favoriteTeams}
+            onOpenLeague={(leagueId) => {
+              if (!leagueId) return
+              setLeagueFromLive(true)
+              setSelected(String(leagueId))
+            }}
+          />
         ) : inReport ? (
           reportNav.kind === 'stats' ? (
             <ReportStatsScreen
@@ -335,6 +353,7 @@ export default function App({ auth }) {
             onOpenLeague={(leagueId) => {
               if (!leagueId) return
               setGymNav(null)
+              setLeagueFromLive(false)
               setSelected(String(leagueId))
             }}
             onOpenGym={openGym}
@@ -394,7 +413,10 @@ export default function App({ auth }) {
             leagues={leagues.data ?? []}
             status={leagues.status}
             error={leagues.error}
-            onSelect={setSelected}
+            onSelect={(id) => {
+              setLeagueFromLive(false)
+              setSelected(id)
+            }}
             onRetry={leagues.reload}
             tab={tab}
             onTabChange={setTab}
@@ -419,6 +441,7 @@ export default function App({ auth }) {
             onOpenReport={(game, kind) => setReportNav({ game, kind })}
             onOpenLeague={(leagueId) => {
               if (!leagueId) return
+              setLeagueFromLive(false)
               setSelected(leagueId)
               setTab('spielwoche')
             }}

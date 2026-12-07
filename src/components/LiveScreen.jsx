@@ -93,7 +93,7 @@ function Lineup({ teams, home, away, favoriteTeams, milestones }) {
   )
 }
 
-export default function LiveScreen({ game, favoriteTeams }) {
+export default function LiveScreen({ game, favoriteTeams, onOpenLeague }) {
   const live = useLive(game?.token, Boolean(game?.token))
   const [view, setView] = useState('ticker')
 
@@ -137,10 +137,21 @@ export default function LiveScreen({ game, favoriteTeams }) {
       <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-sm sm:p-4">
         <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted">
           <span className="min-w-0 flex-1 truncate font-medium">{info.league || 'Live-Ticker'}</span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-live px-2 py-0.5 text-[10px] font-bold text-liveink">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-liveink" />
-            LIVE
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            {onOpenLeague && (game?.leagueId || info?.leagueId) ? (
+              <button
+                type="button"
+                onClick={() => onOpenLeague(game?.leagueId || info?.leagueId)}
+                className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted transition hover:bg-surface2 hover:text-ink active:scale-95"
+              >
+                Tabelle
+              </button>
+            ) : null}
+            <span className="inline-flex items-center gap-1 rounded-full bg-live px-2 py-0.5 text-[10px] font-bold text-liveink">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-liveink" />
+              LIVE
+            </span>
+          </div>
         </div>
 
         <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-3">
