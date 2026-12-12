@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import StateMessage from './StateMessage.jsx'
 import { CardMark } from './ReportCards.jsx'
-import { isFavoriteTeam } from '../utils/teams.js'
+import { isFavoriteTeam, normalizeTeamName } from '../utils/teams.js'
 
 function ProgressBar({ progress }) {
   if (!progress || !progress.total) return null
@@ -66,7 +66,15 @@ function goalsPerGame(player) {
   })
 }
 
-function ScorersTable({ scorers, teamView, favoriteTeams }) {
+function samePlayer(player, highlight) {
+  if (!highlight) return false
+  return (
+    normalizeTeamName(player.name) === normalizeTeamName(highlight.name) &&
+    normalizeTeamName(player.team) === normalizeTeamName(highlight.team)
+  )
+}
+
+function ScorersTable({ scorers, teamView, favoriteTeams, highlightPlayer }) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
       <table
@@ -101,8 +109,13 @@ function ScorersTable({ scorers, teamView, favoriteTeams }) {
         <tbody>
           {scorers.map((p, i) => {
             const fav = !teamView && isFavoriteTeam(p.team, favoriteTeams)
+            const hit = samePlayer(p, highlightPlayer)
             return (
-              <tr key={`${p.team}|${p.nr}|${p.name}`} className="border-t border-line">
+              <tr
+                key={`${p.team}|${p.nr}|${p.name}`}
+                data-player-hit={hit ? '1' : undefined}
+                className={`border-t border-line ${hit ? 'bg-accentsoft/70' : ''}`}
+              >
                 <td className="py-1 pr-1 text-right tabular-nums text-faint sm:pr-2">{i + 1}</td>
                 <td className="py-1 pr-3 text-right tabular-nums text-muted sm:pr-4">{p.nr}</td>
                 <td className="py-1 font-medium text-ink">
@@ -256,8 +269,18 @@ export default function LeagueStatsScreen({
   teamName = '',
   tab,
   onTabChange,
+  highlightPlayer = null,
 }) {
   const [localTab, setLocalTab] = useState('scorers')
+  const activeTab = tab ?? localTab
+  const showScorers = activeTab === 'scorers'
+  const rows = showScorers ? (data?.scorers ?? []) : (data?.penalties ?? [])
+
+  useEffect(() => {
+    if (!highlightPlayer || !showScorers) return
+    const row = document.querySelector('[data-player-hit="1"]')
+    row?.scrollIntoView?.({ block: 'center' })
+  }, [highlightPlayer, showScorers, rows])
 
   if (status === 'loading' && !data) {
     return (
@@ -275,9 +298,6 @@ export default function LeagueStatsScreen({
   if (!data) return null
 
   const teamView = Boolean(teamName)
-  const activeTab = tab ?? localTab
-  const showScorers = activeTab === 'scorers'
-  const rows = showScorers ? data.scorers ?? [] : data.penalties ?? []
   const basis =
     data.withReport < data.totalGames
       ? `Basis: ${data.loadedReports} von ${data.totalGames} Spielen mit Bericht.`
@@ -329,6 +349,7 @@ export default function LeagueStatsScreen({
               scorers={rows}
               teamView={teamView}
               favoriteTeams={favoriteTeams}
+              highlightPlayer={highlightPlayer}
             />
           ) : (
             <PenaltiesTable

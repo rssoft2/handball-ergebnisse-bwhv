@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { searchGyms, searchTeams } from '../api/h4a.js'
+import { listCachedLeagueStats } from '../api/leagueStats.js'
 import { BEZIRKE, ORG } from '../config.js'
 import { normalizeTeamName } from '../utils/teams.js'
 import FavoriteStar from './FavoriteStar.jsx'
@@ -127,6 +128,24 @@ function GymRow({ gym, onSelect }) {
   )
 }
 
+function PlayerRow({ player, onSelect }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(player)}
+      className="flex w-full min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 text-left transition hover:bg-surface2 active:scale-[0.99]"
+    >
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-medium text-ink">{player.name}</div>
+        <div className="truncate text-xs text-muted">
+          {[player.team, player.leagueName].filter(Boolean).join(' · ')}
+        </div>
+      </div>
+      <ChevronRight />
+    </button>
+  )
+}
+
 function GroupHeading({ children }) {
   return (
     <h2 className="mb-2 px-1 font-head text-xs font-semibold uppercase tracking-[0.06em] text-muted">
@@ -211,6 +230,7 @@ export default function LeagueList({
   onOpenReport,
   onOpenLeague,
   onOpenGym,
+  onOpenPlayer,
   isLeagueFavorite,
   isClubFavorite,
   isTeamFavorite,
@@ -248,6 +268,33 @@ export default function LeagueList({
     () => new Map(leagues.map((league) => [String(league.id), league])),
     [leagues],
   )
+
+  const playerResults = useMemo(() => {
+    if (q.length < 2) return []
+    const stats = listCachedLeagueStats(ORG)
+    const byKey = new Map()
+    for (const entry of stats) {
+      const league = leagueById.get(String(entry.leagueId))
+      const leagueName = league?.name || league?.sname || ''
+      for (const p of entry.scorers || []) {
+        if (!String(p.name || '').toLowerCase().includes(q)) continue
+        const key = `${normalizeTeamName(p.name)}|${normalizeTeamName(p.team)}|${entry.leagueId}`
+        const prev = byKey.get(key)
+        if (!prev || (p.goals || 0) > (prev.goals || 0)) {
+          byKey.set(key, {
+            name: p.name,
+            team: p.team,
+            goals: p.goals || 0,
+            leagueId: entry.leagueId,
+            leagueName,
+          })
+        }
+      }
+    }
+    return [...byKey.values()]
+      .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, 'de'))
+      .slice(0, 20)
+  }, [q, leagueById])
 
   // Mannschaften über Vereine suchen: Suchbegriff → Vereine (`cs`) → deren
   // Mannschaften samt Liga (`pcu`). Kurz entprellt, Ergebnisse nach dem Laden.
@@ -433,7 +480,7 @@ export default function LeagueList({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Liga, Verein, Mannschaft oder Halle suchen (z. B. Ettlingen, Bertha-Benz-Halle)"
+              placeholder="Liga, Verein, Mannschaft, Spieler oder Halle suchen (z. B. Ettlingen, Müller)"
               className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-10 text-sm text-ink outline-none transition placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accentsoft"
             />
             {query ? (
@@ -548,6 +595,27 @@ export default function LeagueList({
                   <p className="px-1 text-sm text-muted">Keine passende Mannschaft.</p>
                 )}
               </div>
+
+              {q.length >= 2 ? (
+                <div>
+                  <GroupHeading>Spieler (aus heruntergeladenen Statistiken)</GroupHeading>
+                  {playerResults.length > 0 ? (
+                    <Card>
+                      {playerResults.map((player) => (
+                        <PlayerRow
+                          key={`${player.leagueId}:${normalizeTeamName(player.name)}:${normalizeTeamName(player.team)}`}
+                          player={player}
+                          onSelect={onOpenPlayer}
+                        />
+                      ))}
+                    </Card>
+                  ) : (
+                    <p className="px-1 text-sm text-muted">
+                      Kein passender Spieler in lokal geladenen Statistiken.
+                    </p>
+                  )}
+                </div>
+              ) : null}
 
               <div>
                 <GroupHeading>Hallen</GroupHeading>

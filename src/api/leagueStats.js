@@ -162,6 +162,34 @@ export function filterPlayersByTeam(players, teamName, nameMap) {
   return (players || []).filter((player) => teamMatches(player.team, team, nameMap))
 }
 
+// Liest alle lokal zwischengespeicherten Liga-/Team-Statistiken (nur heruntergeladene Daten).
+export function listCachedLeagueStats(org) {
+  const prefix = `${CACHE_PREFIX}:${org}:`
+  const out = []
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (!key || !key.startsWith(prefix)) continue
+      const raw = localStorage.getItem(key)
+      if (!raw) continue
+      const entry = JSON.parse(raw)
+      const value = entry?.v
+      if (!value || !Array.isArray(value.scorers)) continue
+      const rest = key.slice(prefix.length)
+      const teamMarker = ':team:'
+      const teamIdx = rest.indexOf(teamMarker)
+      out.push({
+        leagueId: teamIdx >= 0 ? rest.slice(0, teamIdx) : rest,
+        teamScope: teamIdx >= 0,
+        scorers: value.scorers,
+      })
+    }
+  } catch {
+    return out
+  }
+  return out
+}
+
 /* ------------------------------------------------------------------ */
 /* Laden                                                               */
 /* ------------------------------------------------------------------ */

@@ -1,4 +1,8 @@
 ﻿# CHANGELOG
+## v1.26.0
+- **Liga**: „Letzte Spiele“ ist standardmäßig eingeklappt, damit die Tabelle direkt sichtbar ist.
+- **Suche**: Spieler können im zentralen Suchfeld gefunden werden (nur aus lokal heruntergeladenen Statistiken). Treffer erscheinen als eigene Gruppe; Klick öffnet die Liga-Statistik und hebt den Spieler hervor.
+
 ## v1.25.0
 - **Live**: Live-Liste erhält ein Suchfeld (Filter nach Team oder Liga).
 - **Live-Ticker**: Von der Live-Ansicht kann zur Liga-Tabelle gewechselt werden.

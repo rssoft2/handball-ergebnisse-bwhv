@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { APP_VERSION, BEZIRK_PARAM, ORG, DEFAULT_BEZIRK } from './config.js'
 import { fetchBwhvLeagues, fetchLeague } from './api/h4a.js'
 import { useAsync } from './hooks/useAsync.js'
@@ -46,9 +46,11 @@ export default function App({ auth }) {
   const [liveNav, setLiveNav] = useState(null)
   const [leagueFromLive, setLeagueFromLive] = useState(false)
   const [statsNav, setStatsNav] = useState(null)
+  const [statsHighlight, setStatsHighlight] = useState(null)
   const [teamNav, setTeamNav] = useState(null)
   const [teamStatsNav, setTeamStatsNav] = useState(null)
   const [gymNav, setGymNav] = useState(null)
+  const pendingPlayerRef = useRef(null)
   const favorites = useFavorites()
 
   useEffect(() => {
@@ -81,10 +83,18 @@ export default function App({ auth }) {
 
   useEffect(() => {
     setReportNav(null)
-    setStatsNav(null)
     setTeamNav(null)
     setTeamStatsNav(null)
     setGymNav(null)
+    const pending = pendingPlayerRef.current
+    if (pending) {
+      pendingPlayerRef.current = null
+      setStatsNav('scorers')
+      setStatsHighlight(pending)
+    } else {
+      setStatsNav(null)
+      setStatsHighlight(null)
+    }
   }, [selected])
 
   // Bezirke, in denen Favoriten liegen – für den Spielwoche-Request. Favoriten
@@ -264,7 +274,10 @@ export default function App({ auth }) {
                   : inTeam
                     ? () => setTeamNav(null)
                     : inScorers
-                      ? () => setStatsNav(null)
+                      ? () => {
+                          setStatsNav(null)
+                          setStatsHighlight(null)
+                        }
                       : showingDetail
                         ? () => {
                             if (leagueFromLive && liveNav) {
@@ -391,6 +404,7 @@ export default function App({ auth }) {
             favoriteTeams={favorites.favoriteTeams}
             tab={statsTab}
             onTabChange={setStatsNav}
+            highlightPlayer={statsHighlight}
           />
         ) : showingDetail ? (
           <LeagueDetail
@@ -401,7 +415,10 @@ export default function App({ auth }) {
             favoriteTeams={favorites.favoriteTeams}
             onOpenReport={(game, kind) => setReportNav({ game, kind })}
             onOpenLive={(game) => setLiveNav(game)}
-            onOpenStats={() => setStatsNav('scorers')}
+            onOpenStats={() => {
+              setStatsHighlight(null)
+              setStatsNav('scorers')
+            }}
             onOpenTeam={(teamName) => {
               setTeamNav(teamName)
               setTeamStatsNav(null)
@@ -446,6 +463,19 @@ export default function App({ auth }) {
               setTab('spielwoche')
             }}
             onOpenGym={openGym}
+            onOpenPlayer={(player) => {
+              if (!player?.leagueId) return
+              const next = String(player.leagueId)
+              const highlight = { name: player.name, team: player.team }
+              setLeagueFromLive(false)
+              if (next === String(selected)) {
+                setStatsNav('scorers')
+                setStatsHighlight(highlight)
+                return
+              }
+              pendingPlayerRef.current = highlight
+              setSelected(next)
+            }}
             isLeagueFavorite={favorites.isLeagueFavorite}
             isClubFavorite={favorites.isClubFavorite}
             isTeamFavorite={favorites.isTeamFavorite}

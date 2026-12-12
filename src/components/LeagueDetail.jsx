@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import StateMessage from './StateMessage.jsx'
 import StandingsTable from './StandingsTable.jsx'
 import MatchList from './MatchList.jsx'
@@ -5,14 +6,39 @@ import { startOfDaysAgo } from '../utils/format.js'
 
 const byDateDesc = (a, b) => (b.dateObj ?? 0) - (a.dateObj ?? 0)
 
-function Section({ title, subtitle, children }) {
+function Section({ title, subtitle, children, collapsible = false, open = true, onToggle }) {
+  const head = (
+    <div className="mb-3 flex items-baseline justify-between gap-2 px-1">
+      <div className="flex items-center gap-2">
+        {collapsible ? (
+          <svg
+            className={`h-3.5 w-3.5 shrink-0 text-faint transition-transform ${open ? 'rotate-90' : ''}`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        ) : null}
+        <h2 className="font-head text-base font-bold text-ink">{title}</h2>
+      </div>
+      {subtitle ? <span className="text-xs text-muted">{subtitle}</span> : null}
+    </div>
+  )
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between gap-2 px-1">
-        <h2 className="font-head text-base font-bold text-ink">{title}</h2>
-        {subtitle ? <span className="text-xs text-muted">{subtitle}</span> : null}
-      </div>
-      {children}
+      {collapsible ? (
+        <button type="button" onClick={onToggle} aria-expanded={open} className="w-full text-left">
+          {head}
+        </button>
+      ) : (
+        head
+      )}
+      {(!collapsible || open) ? children : null}
     </section>
   )
 }
@@ -42,6 +68,8 @@ export default function LeagueDetail({
   onOpenTeam,
   onOpenGym,
 }) {
+  const [recentOpen, setRecentOpen] = useState(false)
+
   if (status === 'loading' && !data) {
     return <StateMessage status="loading" />
   }
@@ -66,6 +94,9 @@ export default function LeagueDetail({
       <Section
         title="Letzte Spiele"
         subtitle={data.live.length > 0 ? `${data.live.length} live` : undefined}
+        collapsible
+        open={recentOpen}
+        onToggle={() => setRecentOpen((open) => !open)}
       >
         <MatchList
           games={current}
