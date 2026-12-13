@@ -3,6 +3,7 @@
 - **Neu – Bundesliga-Ligen**: Die Auswahl enthält jetzt zusätzlich 3. Liga Männer und Frauen (Süd) sowie die Jugendbundesliga A-Jugend (männlich – 1. und 2. Liga Süd – sowie weiblich) und B-Jugend (männlich und weiblich). In der Liga-Liste sind sie mit „Bundesliga“ markiert.
 - **Was geht**: Tabelle mit Formkurve, letzte und kommende Spiele, Spielplan je Team, Stern-Favoriten und teilbare Liga-Links. Bei beendeten Spielen führt „PDF“ zum offiziellen Spielbericht.
 - **Was (noch) nicht geht**: keine aufbereitete Statistik- und Verlaufsansicht (also kein Tore-/Strafen-Screen) und kein Live-Ticker mit Spielerstatistik. Entsprechend fehlen bei diesen Ligen die Buttons „Statistik“ und „Verlauf“.
+- **Ergebnis-Aktualisierung**: Die Daten dieser Ligen werden regelmäßig (ca. alle 15 Minuten) neu erzeugt und ausgeliefert. Der offene Liga-Screen lädt sie automatisch etwa jede Minute neu, solange der Tab sichtbar ist – kein manuelles Neuladen nötig. Der Zeitstempel „Stand: …“ zeigt, wie aktuell die Daten sind.
 
 ## v1.26.0
 - **Liga**: „Letzte Spiele“ ist standardmäßig eingeklappt, damit die Tabelle direkt sichtbar ist.

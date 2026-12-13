@@ -132,7 +132,7 @@ export default function LeagueDetail({
         />
       </Section>
 
-      {data.meta.updated ? (
+      {data.meta.updated && data.source !== 'handballnet' ? (
         <p className="text-center text-xs text-faint">{data.meta.updated}</p>
       ) : null}
     </div>

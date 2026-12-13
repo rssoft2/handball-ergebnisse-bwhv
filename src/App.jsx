@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react'
-import { APP_VERSION, BEZIRK_PARAM, ORG, DEFAULT_BEZIRK, HANDBALLNET_LEAGUES } from './config.js'
+import { APP_VERSION, BEZIRK_PARAM, ORG, DEFAULT_BEZIRK, HANDBALLNET_LEAGUES, HANDBALLNET_POLL_MS } from './config.js'
 import { fetchBwhvLeagues, fetchLeague, sectionRank } from './api/h4a.js'
 import { fetchHandballNetLeague } from './api/handballnet.js'
 import { useAsync } from './hooks/useAsync.js'
@@ -274,6 +274,25 @@ export default function App({ auth }) {
   const inScorers = Boolean(selected) && Boolean(statsNav)
   const statsTab = statsNav || 'scorers'
   const teamStatsTab = teamStatsNav || 'scorers'
+  const showingLeagueDetail =
+    showingDetail && !inReport && !inLive && !inTeam && !inTeamStats && !inGym && !inScorers
+
+  // Bundesliga-Ligen: offenen Liga-Screen regelmäßig neu laden, solange der Tab
+  // sichtbar ist (die JSON-Snapshots werden per Cron neu erzeugt/redeployt).
+  useEffect(() => {
+    if (!isHn || !selected || !selectedPhase || !showingLeagueDetail) return undefined
+    let active = true
+    const tick = () => {
+      if (active && !document.hidden) detail.refresh()
+    }
+    const timer = setInterval(tick, HANDBALLNET_POLL_MS)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      active = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [isHn, selected, selectedPhase, showingLeagueDetail, detail.refresh])
   const statsLabel = statsTab === 'penalties' ? 'Strafen' : 'Torschützen'
   const teamStatsLabel = teamStatsTab === 'penalties' ? 'Strafen' : 'Torschützen'
   const data = detail.data
@@ -342,7 +361,7 @@ export default function App({ auth }) {
                         subtitle: statsLabel,
                       }
                     : showingDetail
-                      ? data?.meta
+                      ? { ...(data?.meta ?? {}), updated: isHn ? data?.meta?.updated : undefined }
                       : {
                           name: 'Handball-Ergebnisse',
                           subtitle: `Baden-Württemberg · Bezirk ${bezirkLabel(bezirk)}`,

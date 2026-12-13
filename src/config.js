@@ -35,6 +35,9 @@ export const HANDBALLNET_LEAGUES = [
   { id: '6596', phaseId: '14060', seasonId: '2627', name: '3. Liga Frauen - Süd', section: 'Frauen' },
 ]
 export const HANDBALLNET_DATA_BASE = './handballnet'
+// Die JSON-Snapshots werden per Cron neu erzeugt/redeployt. Der offene Liga-
+// Screen fragt sie deshalb regelmäßig neu ab (nur bei sichtbarem Tab).
+export const HANDBALLNET_POLL_MS = 60 * 1000
 
 // Team-Suche: Vereins-Suche und Vereinsseiten ändern sich selten.
 export const CLUB_SEARCH_TTL_MS = 10 * 60 * 1000
