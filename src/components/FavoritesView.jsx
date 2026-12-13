@@ -46,7 +46,7 @@ function LeagueRow({ league, onSelect, onToggle }) {
     <div className="flex items-center gap-1 rounded-lg px-1 transition hover:bg-surface2">
       <button
         type="button"
-        onClick={() => onSelect(league.id)}
+        onClick={() => onSelect(league)}
         className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left active:scale-[0.99]"
       >
         <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ function TeamRow({ team, onSelect, onToggle }) {
     <div className="flex items-center gap-1 rounded-lg px-1 transition hover:bg-surface2">
       <button
         type="button"
-        onClick={() => onSelect(team.leagueId)}
+        onClick={() => onSelect({ id: team.leagueId, source: 'h4a' })}
         className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left active:scale-[0.99]"
       >
         <ClubLogo name={team.name} />
@@ -212,7 +212,7 @@ function ClubRow({ club, onSelect, onToggle, orderByLeague, sortMode = false, on
               <button
                 key={`${team.leagueId}:${team.teamName}`}
                 type="button"
-                onClick={() => onSelect(team.leagueId)}
+                onClick={() => onSelect({ id: team.leagueId, source: 'h4a' })}
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-surface2 active:scale-[0.99]"
               >
                 <ClubLogo name={team.teamName} />
@@ -259,7 +259,7 @@ export default function FavoritesView({ favorites, leagues = [], onSelect, onTog
         <Group title="Ligen">
           {favLeagues.map((league) => (
             <LeagueRow
-              key={league.id}
+              key={league.source === 'hn' ? `hn-${league.id}-${league.phaseId}` : league.id}
               league={league}
               onSelect={onSelect}
               onToggle={onToggleLeague}

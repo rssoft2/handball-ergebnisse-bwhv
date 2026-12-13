@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react'
-import { APP_VERSION, BEZIRK_PARAM, ORG, DEFAULT_BEZIRK } from './config.js'
-import { fetchBwhvLeagues, fetchLeague } from './api/h4a.js'
+import { APP_VERSION, BEZIRK_PARAM, ORG, DEFAULT_BEZIRK, HANDBALLNET_LEAGUES } from './config.js'
+import { fetchBwhvLeagues, fetchLeague, sectionRank } from './api/h4a.js'
+import { fetchHandballNetLeague } from './api/handballnet.js'
 import { useAsync } from './hooks/useAsync.js'
 import { useFavorites } from './hooks/useFavorites.js'
 import { useReports } from './hooks/useReports.js'
@@ -24,6 +25,11 @@ import {
   readStoredBezirk,
   storeBezirk,
 } from './utils/bezirk.js'
+import {
+  isHandballNetSource,
+  readPhaseFromUrl,
+  readSourceFromUrl,
+} from './utils/hn.js'
 
 function readLeagueFromUrl() {
   return new URLSearchParams(window.location.search).get('cl') || ''
@@ -37,6 +43,8 @@ function readTheme() {
 
 export default function App({ auth }) {
   const [selected, setSelected] = useState(readLeagueFromUrl)
+  const [selectedSource, setSelectedSource] = useState(readSourceFromUrl)
+  const [selectedPhase, setSelectedPhase] = useState(readPhaseFromUrl)
   const [bezirk, setBezirk] = useState(
     () => readBezirkFromUrl() || readStoredBezirk() || DEFAULT_BEZIRK,
   )
@@ -68,10 +76,17 @@ export default function App({ auth }) {
     const params = new URLSearchParams(window.location.search)
     if (selected) params.set('cl', selected)
     else params.delete('cl')
+    if (selected && isHandballNetSource(selectedSource) && selectedPhase) {
+      params.set('src', 'hn')
+      params.set('ph', selectedPhase)
+    } else {
+      params.delete('src')
+      params.delete('ph')
+    }
     params.set(BEZIRK_PARAM, bezirk)
     const qs = params.toString()
     window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname)
-  }, [selected, bezirk])
+  }, [selected, selectedSource, selectedPhase, bezirk])
 
   useEffect(() => {
     storeBezirk(bezirk)
@@ -114,11 +129,59 @@ export default function App({ auth }) {
     return [...regions].sort()
   }, [favorites.favorites])
 
-  const leagues = useAsync(() => fetchBwhvLeagues(ORG, bezirk), [ORG, bezirk])
+  const leaguesData = useAsync(() => fetchBwhvLeagues(ORG, bezirk), [ORG, bezirk])
+  const leagues = useMemo(() => {
+    // handball.net-Ligen vorne einsortieren, dann stabil nach Sektions-Reihenfolge
+    // sortieren: hn bleibt je Sektion oben, die h4a-Reihenfolge bleibt erhalten.
+    const merged = [
+      ...HANDBALLNET_LEAGUES.map((l) => ({
+        sname: '',
+        level: '',
+        ageGroup: '',
+        region: '',
+        ...l,
+        source: 'hn',
+      })),
+      ...(leaguesData.data || []),
+    ]
+    return merged.sort((a, b) => sectionRank(a.section) - sectionRank(b.section))
+  }, [leaguesData.data])
+  const isHn = isHandballNetSource(selectedSource)
+
+  const handballNetLeagueMeta = (id, phaseId) => {
+    const l = HANDBALLNET_LEAGUES.find(
+      (entry) =>
+        String(entry.id) === String(id) &&
+        (!phaseId || String(entry.phaseId) === String(phaseId)),
+    )
+    if (!l) return null
+    return {
+      name: l.name,
+      sname: l.sname || '',
+      level: l.level || '',
+      section: l.section || '',
+      ageGroup: l.ageGroup || '',
+      region: l.region || '',
+      source: 'hn',
+      phaseId: String(l.phaseId || ''),
+    }
+  }
+
   const detail = useAsync(
-    (force) => fetchLeague(ORG, selected, force),
-    [selected],
-    Boolean(selected),
+    async (force) => {
+      if (!isHn) return fetchLeague(ORG, selected, force)
+      if (!selected || !selectedPhase) return null
+      const data = await fetchHandballNetLeague(selected, selectedPhase, force)
+      // Titel aus der festen Liste übernehmen – hält Liste und Detail konsistent,
+      // auch wenn die vorab erzeugte JSON einen anderen/alten Namen trägt.
+      const config = HANDBALLNET_LEAGUES.find(
+        (l) => String(l.id) === String(selected) && String(l.phaseId) === String(selectedPhase),
+      )
+      if (config) data.meta = { ...(data.meta ?? {}), name: config.name }
+      return data
+    },
+    [selected, selectedSource, selectedPhase, isHn],
+    Boolean(selected) && (!isHn || Boolean(selectedPhase)),
   )
   // Nur laden/aktualisieren, solange der Live-Tab der Startseite sichtbar ist.
   const liveGames = useLiveGames(
@@ -140,12 +203,12 @@ export default function App({ auth }) {
   })
 
   // Liga-Statistik (Tore + Strafen): alle Berichte der gewählten Liga laden.
-  const scorers = useLeagueStats(ORG, selected, Boolean(selected) && Boolean(statsNav))
+  const scorers = useLeagueStats(ORG, selected, Boolean(selected) && Boolean(statsNav) && !isHn)
   // Team-Statistik: nur die Berichte der Spiele des gewählten Teams.
   const teamScorers = useLeagueStats(
     ORG,
     selected,
-    Boolean(selected) && Boolean(teamStatsNav),
+    Boolean(selected) && Boolean(teamStatsNav) && !isHn,
     teamNav,
   )
 
@@ -180,6 +243,28 @@ export default function App({ auth }) {
     })
   }
 
+  function selectH4aLeague(idOrLeague) {
+    const next = String(idOrLeague?.id ?? idOrLeague ?? '')
+    setLeagueFromLive(false)
+    setSelectedSource('')
+    setSelectedPhase('')
+    setSelected(next)
+  }
+
+  function selectHnLeague(league) {
+    if (!league?.id) return
+    setLeagueFromLive(false)
+    setSelectedSource('hn')
+    setSelectedPhase(String(league.phaseId || ''))
+    setSelected(String(league.id))
+  }
+
+  function openLeagueFavorite(league) {
+    if (!league?.id) return
+    if (String(league.source) === 'hn') selectHnLeague(league)
+    else selectH4aLeague(league.id)
+  }
+
   const showingDetail = Boolean(selected)
   const inReport = Boolean(reportNav)
   const inLive = Boolean(liveNav) && !leagueFromLive
@@ -193,9 +278,11 @@ export default function App({ auth }) {
   const teamStatsLabel = teamStatsTab === 'penalties' ? 'Strafen' : 'Torschützen'
   const data = detail.data
   const selectedLeague = selected
-    ? leagues.data?.find((l) => l.id === selected) ??
-      favorites.favorites.leagues?.find((l) => l.id === selected) ??
-      null
+    ? isHn
+      ? handballNetLeagueMeta(selected, selectedPhase)
+      : leagues.data?.find((l) => l.id === selected) ??
+        favorites.favorites.leagues?.find((l) => l.id === selected) ??
+        null
     : null
 
   const currentLeague = selected
@@ -207,6 +294,8 @@ export default function App({ auth }) {
         section: selectedLeague?.section || '',
         ageGroup: selectedLeague?.ageGroup || '',
         region: selectedLeague?.region ?? '',
+        source: isHn ? 'hn' : 'h4a',
+        phaseId: isHn ? String(selectedPhase || selectedLeague?.phaseId || '') : '',
       }
     : null
 
@@ -309,7 +398,7 @@ export default function App({ auth }) {
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         starred={
           !inReport && !inLive && !inTeam && !inTeamStats && !inGym && showingDetail
-            ? favorites.isLeagueFavorite(selected)
+            ? favorites.isLeagueFavorite(selected, isHn ? 'hn' : 'h4a')
             : undefined
         }
         onToggleStar={
@@ -330,7 +419,7 @@ export default function App({ auth }) {
             onOpenLeague={(leagueId) => {
               if (!leagueId) return
               setLeagueFromLive(true)
-              setSelected(String(leagueId))
+              selectH4aLeague(String(leagueId))
             }}
           />
         ) : inReport ? (
@@ -353,7 +442,7 @@ export default function App({ auth }) {
             gymId={gymNav.gymId}
             gymName={gymNav.name}
             initialWeekStart={gymNav.weekStart}
-            leagues={leagues.data ?? []}
+            leagues={leagues ?? []}
             favoriteTeams={favorites.favoriteTeams}
             onOpenReport={(game, kind, week) => {
               if (week) setGymNav((prev) => (prev ? { ...prev, weekStart: week } : prev))
@@ -366,8 +455,7 @@ export default function App({ auth }) {
             onOpenLeague={(leagueId) => {
               if (!leagueId) return
               setGymNav(null)
-              setLeagueFromLive(false)
-              setSelected(String(leagueId))
+              selectH4aLeague(String(leagueId))
             }}
             onOpenGym={openGym}
           />
@@ -391,7 +479,7 @@ export default function App({ auth }) {
             favoriteTeams={favorites.favoriteTeams}
             onOpenReport={(game, kind) => setReportNav({ game, kind })}
             onOpenLive={(game) => setLiveNav(game)}
-            onOpenStats={() => setTeamStatsNav('scorers')}
+            onOpenStats={isHn ? undefined : () => setTeamStatsNav('scorers')}
             onOpenGym={openGym}
           />
         ) : inScorers ? (
@@ -415,7 +503,7 @@ export default function App({ auth }) {
             favoriteTeams={favorites.favoriteTeams}
             onOpenReport={(game, kind) => setReportNav({ game, kind })}
             onOpenLive={(game) => setLiveNav(game)}
-            onOpenStats={() => {
+            onOpenStats={isHn ? undefined : () => {
               setStatsHighlight(null)
               setStatsNav('scorers')
             }}
@@ -427,13 +515,12 @@ export default function App({ auth }) {
           />
         ) : (
           <LeagueList
-            leagues={leagues.data ?? []}
+            leagues={leagues ?? []}
             status={leagues.status}
             error={leagues.error}
-            onSelect={(id) => {
-              setLeagueFromLive(false)
-              setSelected(id)
-            }}
+            onSelect={(id) => { selectH4aLeague(id) }}
+            onOpenLeague={openLeagueFavorite}
+            onSelectHandballNet={selectHnLeague}
             onRetry={leagues.reload}
             tab={tab}
             onTabChange={setTab}
@@ -458,8 +545,7 @@ export default function App({ auth }) {
             onOpenReport={(game, kind) => setReportNav({ game, kind })}
             onOpenLeague={(leagueId) => {
               if (!leagueId) return
-              setLeagueFromLive(false)
-              setSelected(leagueId)
+              selectH4aLeague(leagueId)
               setTab('spielwoche')
             }}
             onOpenGym={openGym}
@@ -467,12 +553,14 @@ export default function App({ auth }) {
               if (!player?.leagueId) return
               const next = String(player.leagueId)
               const highlight = { name: player.name, team: player.team }
-              setLeagueFromLive(false)
               if (next === String(selected)) {
                 setStatsNav('scorers')
                 setStatsHighlight(highlight)
                 return
               }
+              setLeagueFromLive(false)
+              setSelectedSource('')
+              setSelectedPhase('')
               pendingPlayerRef.current = highlight
               setSelected(next)
             }}

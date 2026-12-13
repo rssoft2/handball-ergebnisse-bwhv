@@ -30,7 +30,7 @@ export function useFavorites() {
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const isLeagueFavorite = useCallback((id) => leagueIsFav(favorites, id), [favorites])
+  const isLeagueFavorite = useCallback((id, source = 'h4a') => leagueIsFav(favorites, id, source), [favorites])
   const isClubFavorite = useCallback((name) => clubIsFav(favorites, name), [favorites])
   const isTeamFavorite = useCallback(
     (name, leagueId) => teamIsFav(favorites, name, leagueId),

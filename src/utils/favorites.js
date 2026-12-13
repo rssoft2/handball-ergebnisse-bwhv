@@ -15,6 +15,14 @@ function storedRegion(value) {
   return String(value).trim()
 }
 
+function leagueSource(value) {
+  return String(value ?? '').trim() === 'hn' ? 'hn' : 'h4a'
+}
+
+function leagueKey(id, source) {
+  return `${leagueSource(source)}:${String(id ?? '').trim()}`
+}
+
 function asArray(value) {
   return Array.isArray(value) ? value : []
 }
@@ -52,8 +60,10 @@ function normalize(raw) {
   const leagueIds = new Set()
   for (const item of asArray(data.leagues)) {
     const id = String(item?.id ?? '').trim()
-    if (!id || leagueIds.has(id)) continue
-    leagueIds.add(id)
+    const source = leagueSource(item?.source)
+    const lk = leagueKey(id, source)
+    if (!id || leagueIds.has(lk)) continue
+    leagueIds.add(lk)
     leagues.push({
       id,
       name: String(item?.name ?? '').trim(),
@@ -62,6 +72,8 @@ function normalize(raw) {
       section: String(item?.section ?? '').trim(),
       ageGroup: String(item?.ageGroup ?? '').trim(),
       region: storedRegion(item?.region),
+      source,
+      phaseId: String(item?.phaseId ?? '').trim(),
     })
   }
 
@@ -168,9 +180,10 @@ export function saveFavorites(favorites) {
 /* Prüfen                                                              */
 /* ------------------------------------------------------------------ */
 
-export function isLeagueFavorite(favorites, leagueId) {
+export function isLeagueFavorite(favorites, leagueId, source = 'h4a') {
   const id = String(leagueId ?? '').trim()
-  return Boolean(id) && favorites.leagues.some((item) => item.id === id)
+  const src = leagueSource(source)
+  return Boolean(id) && favorites.leagues.some((item) => item.id === id && leagueSource(item.source) === src)
 }
 
 export function isClubFavorite(favorites, clubName) {
@@ -203,9 +216,13 @@ export function favoriteTeamNames(favorites) {
 
 export function toggleLeague(favorites, league) {
   const id = String(league?.id ?? '').trim()
+  const source = leagueSource(league?.source)
   if (!id) return favorites
-  if (isLeagueFavorite(favorites, id)) {
-    return { ...favorites, leagues: favorites.leagues.filter((item) => item.id !== id) }
+  if (isLeagueFavorite(favorites, id, source)) {
+    return {
+      ...favorites,
+      leagues: favorites.leagues.filter((item) => !(item.id === id && leagueSource(item.source) === source)),
+    }
   }
   return {
     ...favorites,
@@ -218,6 +235,8 @@ export function toggleLeague(favorites, league) {
         section: String(league.section ?? '').trim(),
         ageGroup: String(league.ageGroup ?? '').trim(),
         region: storedRegion(league.region),
+        source,
+        phaseId: String(league.phaseId ?? '').trim(),
       },
       ...favorites.leagues,
     ],

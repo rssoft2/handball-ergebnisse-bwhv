@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { searchGyms, searchTeams } from '../api/h4a.js'
 import { listCachedLeagueStats } from '../api/leagueStats.js'
-import { BEZIRKE, ORG } from '../config.js'
+import { BEZIRKE, HANDBALLNET_LEAGUES, ORG } from '../config.js'
 import { normalizeTeamName } from '../utils/teams.js'
 import FavoriteStar from './FavoriteStar.jsx'
 import FavoritesView from './FavoritesView.jsx'
@@ -32,19 +32,20 @@ function sameClub(team, club) {
 }
 
 function LeagueRow({ league, onSelect, starred, onToggleStar }) {
+  const isHn = league?.source === 'hn'
   return (
     <div className="flex items-center gap-1 rounded-lg px-1 transition hover:bg-surface2">
       <button
         type="button"
-        onClick={() => onSelect(league.id)}
+        onClick={() => onSelect(league)}
         className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left active:scale-[0.99]"
       >
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium text-ink">
             {league.name || league.sname}
           </div>
-          {league.level ? (
-            <div className="truncate text-xs text-muted">{league.level}</div>
+          {league.level || isHn ? (
+            <div className="truncate text-xs text-muted">{isHn ? 'Bundesliga' : league.level}</div>
           ) : null}
         </div>
         <ChevronRight />
@@ -76,7 +77,7 @@ function TeamRow({ team, onSelect, starred, onToggleStar }) {
     <div className="flex items-center gap-1 rounded-lg px-1 transition hover:bg-surface2">
       <button
         type="button"
-        onClick={() => onSelect(team.leagueId)}
+        onClick={() => onSelect({ id: team.leagueId, source: 'h4a' })}
         className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left active:scale-[0.99]"
       >
         <div className="min-w-0 flex-1">
@@ -231,6 +232,7 @@ export default function LeagueList({
   onOpenLeague,
   onOpenGym,
   onOpenPlayer,
+  onSelectHandballNet,
   isLeagueFavorite,
   isClubFavorite,
   isTeamFavorite,
@@ -390,7 +392,9 @@ export default function LeagueList({
         <FavoritesView
           favorites={favorites}
           leagues={leagues}
-          onSelect={onSelect}
+          onSelect={(l) =>
+            l?.source === 'hn' ? onSelectHandballNet?.(l) : onSelect?.(l?.id ?? l)
+          }
           onToggleLeague={toggleLeague}
           onToggleClub={toggleClub}
            onToggleTeam={toggleTeam}
@@ -521,11 +525,11 @@ export default function LeagueList({
                   <Card>
                     {leagueResults.map((league) => (
                       <LeagueRow
-                        key={league.id}
+                        key={league.source === 'hn' ? `hn-${league.id}-${league.phaseId}` : league.id}
                         league={league}
-                        onSelect={onSelect}
-                        starred={isLeagueFavorite(league.id)}
-                        onToggleStar={toggleLeague}
+                        onSelect={(l) => (l?.source === 'hn' ? onSelectHandballNet?.(l) : onSelect?.(l?.id ?? l))}
+                        starred={isLeagueFavorite(league.id, league.source || 'h4a')}
+                        onToggleStar={(l) => toggleLeague({ ...l, source: l.source || 'h4a' })}
                       />
                     ))}
                   </Card>
@@ -675,11 +679,13 @@ export default function LeagueList({
                       <div className="border-t border-line p-1">
                         {items.map((league) => (
                           <LeagueRow
-                            key={league.id}
+                            key={league.source === 'hn' ? `hn-${league.id}-${league.phaseId}` : league.id}
                             league={league}
-                            onSelect={onSelect}
-                            starred={isLeagueFavorite(league.id)}
-                            onToggleStar={toggleLeague}
+                            onSelect={(l) =>
+                              l?.source === 'hn' ? onSelectHandballNet?.(l) : onSelect?.(l?.id ?? l)
+                            }
+                            starred={isLeagueFavorite(league.id, league.source || 'h4a')}
+                            onToggleStar={(l) => toggleLeague({ ...l, source: l.source || 'h4a' })}
                           />
                         ))}
                       </div>

@@ -172,10 +172,16 @@ export default function MatchCard({
         </div>
       ) : null}
 
-      {(game.done && game.reportId) || game.cl || game.leagueId ? (
-        <div className="mt-2 relative flex items-center justify-center gap-2 overflow-x-auto px-1">
-          <div className="flex items-center gap-2">
-            {game.done && game.reportId ? (
+      {(() => {
+        const reportHref = game.reportUrl || (game.reportId ? `${REPORT_BASE}${game.reportId}` : '')
+        const hasReportActions = game.done && Boolean(game.reportId)
+        const hasReportLink = game.done && Boolean(reportHref)
+        const hasLeague = Boolean(game.cl || game.leagueId)
+        if (!hasReportActions && !hasReportLink && !hasLeague) return null
+        return (
+        <div className="mt-2 flex items-center gap-2 px-1">
+          <div className="flex flex-1 items-center justify-center gap-2">
+            {hasReportActions ? (
               <>
                 <button
                   type="button"
@@ -193,7 +199,7 @@ export default function MatchCard({
                 </button>
               </>
             ) : null}
-            {(game.cl || game.leagueId) ? (
+            {hasLeague ? (
               <button
                 type="button"
                 onClick={() => onOpenLeague?.(game.cl || game.leagueId)}
@@ -203,18 +209,19 @@ export default function MatchCard({
               </button>
             ) : null}
           </div>
-          {game.done && game.reportId ? (
+          {hasReportLink ? (
             <a
-              href={`${REPORT_BASE}${game.reportId}`}
+              href={reportHref}
               target="_blank"
               rel="noreferrer"
-              className="absolute right-1 shrink-0 px-1 text-xs font-medium text-faint transition hover:text-accent hover:underline"
+              className="shrink-0 px-1 text-xs font-medium text-faint transition hover:text-accent hover:underline"
             >
               PDF
             </a>
           ) : null}
         </div>
-      ) : null}
+        )
+      })()}
     </div>
   )
 }

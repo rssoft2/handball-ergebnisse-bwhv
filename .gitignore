@@ -5,3 +5,6 @@ dist-ssr
 .DS_Store
 .vite
 app-qr*.png
+
+# generated handball.net snapshots
+public/handballnet/
