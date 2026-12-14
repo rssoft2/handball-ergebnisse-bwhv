@@ -64,9 +64,6 @@ export default function Header({
           </div>
           <p className="truncate text-xs text-muted">
             {meta?.subtitle || meta?.area || 'Baden-Württembergischer HV'}
-            {meta?.updated ? (
-              <span className="text-faint"> · {meta.updated}</span>
-            ) : null}
           </p>
         </div>
 

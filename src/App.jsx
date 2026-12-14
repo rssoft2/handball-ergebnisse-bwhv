@@ -361,7 +361,7 @@ export default function App({ auth }) {
                         subtitle: statsLabel,
                       }
                     : showingDetail
-                      ? { ...(data?.meta ?? {}), updated: isHn ? data?.meta?.updated : undefined }
+                      ? { ...(data?.meta ?? {}), updated: undefined }
                       : {
                           name: 'Handball-Ergebnisse',
                           subtitle: `Baden-Württemberg · Bezirk ${bezirkLabel(bezirk)}`,

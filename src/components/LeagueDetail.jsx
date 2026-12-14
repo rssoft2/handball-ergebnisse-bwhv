@@ -109,7 +109,7 @@ export default function LeagueDetail({
         />
       </Section>
 
-      <Section title="Tabelle">
+      <Section title="Tabelle" subtitle={data.source === 'handballnet' ? data.meta?.updated : undefined}>
         {data.standings.length > 0 ? (
           <StandingsTable
             rows={data.standings}
