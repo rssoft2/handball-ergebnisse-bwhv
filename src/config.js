@@ -26,13 +26,13 @@ export const CACHE_TTL_MS = 5 * 60 * 1000
 
 // handball.net (Handball360) - wenige feste Ligen, Daten per GitHub Action als JSON erzeugt.
 export const HANDBALLNET_LEAGUES = [
-  { id: '6595', phaseId: '14056', seasonId: '2627', name: '3. Liga Männer - Süd', section: 'Männer' },
-  { id: '9518', phaseId: '14032', seasonId: '2627', name: 'Jugendbundesliga A-Jugend männlich - 1. Liga Süd', section: 'Männliche Jugenden' },
-  { id: '9518', phaseId: '14034', seasonId: '2627', name: 'Jugendbundesliga A-Jugend männlich - 2. Liga Süd', section: 'Männliche Jugenden' },
-  { id: '9520', phaseId: '14045', seasonId: '2627', name: 'Jugendbundesliga B-Jugend männlich - Vorrunde 7', section: 'Männliche Jugenden' },
-  { id: '9519', phaseId: '14038', seasonId: '2627', name: 'Jugendbundesliga A-Jugend weiblich - Vorrunde 4', section: 'Weibliche Jugenden' },
-  { id: '9521', phaseId: '14052', seasonId: '2627', name: 'Jugendbundesliga B-Jugend weiblich - Vorrunde 6', section: 'Weibliche Jugenden' },
-  { id: '6596', phaseId: '14060', seasonId: '2627', name: '3. Liga Frauen - Süd', section: 'Frauen' },
+  { id: '6595', phaseId: '14056', seasonId: '2627', name: 'Männer-3. Liga - Süd', section: 'Männer' },
+  { id: '9518', phaseId: '14032', seasonId: '2627', name: 'männliche JBLH A-Jugend - 1. Liga Süd', section: 'Männliche Jugenden' },
+  { id: '9518', phaseId: '14034', seasonId: '2627', name: 'männliche JBLH A-Jugend - 2. Liga Süd', section: 'Männliche Jugenden' },
+  { id: '9520', phaseId: '14045', seasonId: '2627', name: 'männliche JBLH B-Jugend - Vorrunde 7', section: 'Männliche Jugenden' },
+  { id: '9519', phaseId: '14038', seasonId: '2627', name: 'weibliche JBLH A-Jugend - Vorrunde 4', section: 'Weibliche Jugenden' },
+  { id: '9521', phaseId: '14052', seasonId: '2627', name: 'weibliche JBLH B-Jugend - Vorrunde 6', section: 'Weibliche Jugenden' },
+  { id: '6596', phaseId: '14060', seasonId: '2627', name: 'Frauen-3. Liga - Süd', section: 'Frauen' },
 ]
 export const HANDBALLNET_DATA_BASE = './handballnet'
 // Die JSON-Snapshots werden per Cron neu erzeugt/redeployt. Der offene Liga-
