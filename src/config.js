@@ -106,7 +106,7 @@ export const HELP_SECTIONS = [
       'Bezirk wählen (Standard: Schwarzwald-Rhein) und Liga suchen/öffnen.',
       'Tabelle mit Formkurve, letzte und kommende Spiele je Liga.',
       'Team antippen: kompletter Spielplan des Teams (Heim/Auswärts) und Kalender-Export (.ics).',
-      'Bundesliga-Ligen sind in der Auswahl mit „Bundesliga“ markiert.',
+      'DHB-Ligen sind in der Auswahl mit „Bundesliga“ markiert.',
     ],
   },
   {
