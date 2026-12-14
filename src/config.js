@@ -113,7 +113,7 @@ export const HELP_SECTIONS = [
     title: 'Live & Woche',
     items: [
       'Live: laufende Spiele mit Live-Ticker.',
-      'Woche: alle Spiele deiner Favoriten-Vereine pro Woche (Mo–So), Wochenwechsel per Pfeilen.',
+      'Woche: alle Spiele deiner Favoriten-Vereine pro Woche (Mo-So), Wochenwechsel per Pfeilen.',
     ],
   },
   {
@@ -128,7 +128,7 @@ export const HELP_SECTIONS = [
     title: 'Hallen & Favoriten',
     items: [
       'Halle antippen: Hallen-Spielplan; Hallensuche im Suchfeld. Haftmittel-Hinweis, sofern bekannt.',
-      'Sterne vergeben für Ligen, Vereine und Teams – sie landen unter „Favoriten“ (sortierbar).',
+      'Sterne vergeben für Ligen, Vereine und Teams - sie landen unter „Favoriten“ (sortierbar).',
       '„Tabelle“/Navigation springt direkt zur Liga eines Spiels.',
     ],
   },
@@ -145,7 +145,7 @@ export const HELP_SECTIONS = [
 export const HELP_GUIDE = [
   'Bezirk oben wählen, dann in der Suche Liga, Verein, Mannschaft, Spieler oder Halle finden.',
   'Liga öffnen: Tabelle, Form und Spiele ansehen. Teamname antippen für den Team-Spielplan (inkl. Kalender-Export).',
-  'Bei beendeten Spielen „Statistik“/„Verlauf“ oder „PDF“ öffnen; bei laufenden Spielen den Live-Ticker.',
-  '„Live“ zeigt laufende Partien, „Woche“ die Woche deiner Favoriten.',
   'Mit dem Stern Ligen/Vereine/Teams merken und im Favoriten-Tab wiederfinden.',
+  '„Live“ zeigt alle laufenden Partien, „Woche“ die Spielwoche deiner Favoriten.',
+  'Bei beendeten Spielen „Statistik“/„Verlauf“ oder „PDF“ öffnen; bei laufenden Spielen den Live-Ticker.',
 ]
