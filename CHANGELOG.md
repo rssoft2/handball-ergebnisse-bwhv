@@ -1,4 +1,7 @@
 ﻿# CHANGELOG
+## v1.28.0
+- **Neu – Hilfe**: Auf dem Startbildschirm gibt es neben „Favoriten“ ein „?“. Zuerst wird eine kurze Bedienungsanleitung angezeigt; „Mehr…“ blendet alle Funktionen im Überblick ein.
+
 ## v1.27.0
 - **Neu – Bundesliga-Ligen**: Die Auswahl enthält jetzt zusätzlich 3. Liga Männer und Frauen (Süd) sowie die Jugendbundesliga A-Jugend (männlich – 1. und 2. Liga Süd – sowie weiblich) und B-Jugend (männlich und weiblich). In der Liga-Liste sind sie mit „Bundesliga“ markiert.
 - **Was geht**: Tabelle mit Formkurve, letzte und kommende Spiele, Spielplan je Team, Stern-Favoriten und teilbare Liga-Links. Bei beendeten Spielen führt „PDF“ zum offiziellen Spielbericht.

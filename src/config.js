@@ -1,5 +1,5 @@
 ﻿// App-Version (Anzeige im Footer)
-export const APP_VERSION = '1.27.0'
+export const APP_VERSION = '1.28.0'
 
 export const API_BASE = 'https://spo.handball4all.de/service/if_g_json.php'
 
@@ -98,3 +98,54 @@ export const LEAGUE_STATS_GAP_MS = 400
 // Wochenplan (Spielwoche): `po&do=`-Aufrufe (landesweit + Region) liefern alle
 // Spiele einer Woche. Kurz cachen, weil Scores/Live sich ändern.
 export const SCHEDULE_TTL_MS = 5 * 60 * 1000
+
+export const HELP_SECTIONS = [
+  {
+    title: 'Ligen & Spiele',
+    items: [
+      'Bezirk wählen (Standard: Schwarzwald-Rhein) und Liga suchen/öffnen.',
+      'Tabelle mit Formkurve, letzte und kommende Spiele je Liga.',
+      'Team antippen: kompletter Spielplan des Teams (Heim/Auswärts) und Kalender-Export (.ics).',
+      'Bundesliga-Ligen sind in der Auswahl mit „Bundesliga“ markiert.',
+    ],
+  },
+  {
+    title: 'Live & Woche',
+    items: [
+      'Live: laufende Spiele mit Live-Ticker.',
+      'Woche: alle Spiele deiner Favoriten-Vereine pro Woche (Mo–So), Wochenwechsel per Pfeilen.',
+    ],
+  },
+  {
+    title: 'Berichte & Statistik',
+    items: [
+      'Beendete Spiele: Spielbericht (PDF) sowie Statistik und Verlauf.',
+      'Liga- und Team-Statistik: Torschützen und Strafen (Tore, 7m, Karten).',
+      'Spieler-Suche: findet Spieler aus bereits geladenen Statistiken.',
+    ],
+  },
+  {
+    title: 'Hallen & Favoriten',
+    items: [
+      'Halle antippen: Hallen-Spielplan; Hallensuche im Suchfeld. Haftmittel-Hinweis, sofern bekannt.',
+      'Sterne vergeben für Ligen, Vereine und Teams – sie landen unter „Favoriten“ (sortierbar).',
+      '„Tabelle“/Navigation springt direkt zur Liga eines Spiels.',
+    ],
+  },
+  {
+    title: 'Anzeige & Teilen',
+    items: [
+      'Dark-/Light-Design umschalten, Ansicht aktualisieren.',
+      '„Stand: …“ zeigt die Aktualität (bei Bundesliga-Ligen neben der Tabelle).',
+      'Teilen/Deep-Link: Liga-Links lassen sich direkt öffnen.',
+    ],
+  },
+]
+
+export const HELP_GUIDE = [
+  'Bezirk oben wählen, dann in der Suche Liga, Verein, Mannschaft, Spieler oder Halle finden.',
+  'Liga öffnen: Tabelle, Form und Spiele ansehen. Teamname antippen für den Team-Spielplan (inkl. Kalender-Export).',
+  'Bei beendeten Spielen „Statistik“/„Verlauf“ oder „PDF“ öffnen; bei laufenden Spielen den Live-Ticker.',
+  '„Live“ zeigt laufende Partien, „Woche“ die Woche deiner Favoriten.',
+  'Mit dem Stern Ligen/Vereine/Teams merken und im Favoriten-Tab wiederfinden.',
+]

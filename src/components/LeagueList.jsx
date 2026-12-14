@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { searchGyms, searchTeams } from '../api/h4a.js'
 import { listCachedLeagueStats } from '../api/leagueStats.js'
-import { BEZIRKE, HANDBALLNET_LEAGUES, ORG } from '../config.js'
+import { BEZIRKE, HANDBALLNET_LEAGUES, HELP_GUIDE, HELP_SECTIONS, ORG } from '../config.js'
 import { normalizeTeamName } from '../utils/teams.js'
 import FavoriteStar from './FavoriteStar.jsx'
 import FavoritesView from './FavoritesView.jsx'
@@ -163,41 +163,117 @@ function Card({ children }) {
   )
 }
 
+function HelpView() {
+  const [showMore, setShowMore] = useState(false)
+  return (
+    <div className="space-y-4">
+      <section className="rounded-2xl border border-line bg-surface p-3 shadow-sm">
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <h2 className="font-head text-sm font-bold text-ink">Hilfe</h2>
+          <span className="text-xs text-muted">Bedienungsanleitung</span>
+        </div>
+        <ol className="space-y-2">
+          {HELP_GUIDE.map((step, index) => (
+            <li key={step} className="flex gap-3 text-sm text-ink">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accentsoft text-[11px] font-bold text-accent">
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="px-1">
+        <button
+          type="button"
+          onClick={() => setShowMore((open) => !open)}
+          aria-expanded={showMore}
+          className="text-sm font-semibold text-accent transition hover:underline"
+        >
+          {showMore ? 'Weniger' : 'Mehr...'}
+        </button>
+      </div>
+
+      {showMore ? (
+        <section>
+          <div className="mb-2 px-1">
+            <h3 className="font-head text-sm font-bold text-ink">Alle Funktionen im Überblick</h3>
+          </div>
+          <div className="space-y-3">
+            {HELP_SECTIONS.map((section) => (
+              <div
+                key={section.title}
+                className="rounded-2xl border border-line bg-surface p-3 shadow-sm"
+              >
+                <h4 className="font-head text-xs font-semibold uppercase tracking-[0.06em] text-accent">
+                  {section.title}
+                </h4>
+                <ul className="mt-2 space-y-1.5">
+                  {section.items.map((item) => (
+                    <li key={item} className="flex gap-2 text-sm text-ink">
+                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-faint" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
 function Tabs({ tab, onChange, liveCount }) {
   const items = [
     { id: 'browse', label: 'Auswahl' },
     { id: 'live', label: 'Live', count: liveCount },
-    { id: 'spielwoche', label: 'Spielwoche' },
+    { id: 'spielwoche', label: 'Woche' },
     { id: 'favorites', label: 'Favoriten' },
   ]
+  const tabClass = (id) =>
+    `flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[13px] font-semibold transition ${
+      tab === id ? 'bg-accentsoft text-accent' : 'text-muted hover:bg-surface2 hover:text-ink'
+    }`
   return (
-    <div className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-surface p-1">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => onChange(item.id)}
-          className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[13px] font-semibold transition ${
-            tab === item.id
-              ? 'bg-accentsoft text-accent'
-              : 'text-muted hover:bg-surface2 hover:text-ink'
-          }`}
-        >
-          {item.id === 'live' ? (
-            <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                item.count ? 'bg-live' : 'bg-faint'
-              }`}
-            />
-          ) : null}
-          {item.label}
-          {item.id === 'live' && item.count ? (
-            <span className="rounded-full bg-live px-1.5 text-[10px] font-bold tabular-nums text-liveink">
-              {item.count}
-            </span>
-          ) : null}
-        </button>
-      ))}
+    <div className="flex gap-1 rounded-xl border border-line bg-surface p-1">
+      <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onChange(item.id)}
+            className={tabClass(item.id)}
+          >
+            {item.id === 'live' ? (
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  item.count ? 'bg-live' : 'bg-faint'
+                }`}
+              />
+            ) : null}
+            {item.label}
+            {item.id === 'live' && item.count ? (
+              <span className="rounded-full bg-live px-1.5 text-[10px] font-bold tabular-nums text-liveink">
+                {item.count}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label="Hilfe"
+        title="Hilfe"
+        onClick={() => onChange('help')}
+        className={`flex w-10 shrink-0 items-center justify-center rounded-lg text-[15px] font-bold transition ${
+          tab === 'help' ? 'bg-accentsoft text-accent' : 'text-muted hover:bg-surface2 hover:text-ink'
+        }`}
+      >
+        ?
+      </button>
     </div>
   )
 }
@@ -388,7 +464,9 @@ export default function LeagueList({
     <div className="space-y-3">
       <Tabs tab={tab} onChange={onTabChange} liveCount={liveGames?.length ?? 0} />
 
-      {tab === 'favorites' ? (
+      {tab === 'help' ? (
+        <HelpView />
+      ) : tab === 'favorites' ? (
         <FavoritesView
           favorites={favorites}
           leagues={leagues}
